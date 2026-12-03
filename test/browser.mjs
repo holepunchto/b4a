@@ -244,6 +244,19 @@ test('toString', (t) => {
     t.is(b.toString(buffer, 'utf8'), '\x01\x02\x03\x04')
   })
 
+  t.test('utf8 preserves leading byte order marks', (t) => {
+    for (const value of ['\ufeff', '\ufeffhello', '\ufeff\ufeffhello']) {
+      const buffer = b.from(value)
+
+      t.is(b.toString(buffer), value)
+      t.is(b.toString(buffer, 'utf8'), value)
+      t.is(b.toString(buffer, 'utf-8'), value)
+    }
+
+    const buffer = b.from('x\ufeffhello!')
+    t.is(b.toString(buffer, 'utf8', 1, buffer.byteLength - 1), '\ufeffhello')
+  })
+
   t.test('utf16le', (t) => {
     t.is(b.toString(buffer, 'utf16le'), '\u0201\u0403')
   })
