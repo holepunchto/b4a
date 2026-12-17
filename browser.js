@@ -244,7 +244,7 @@ function bidirectionalIndexOf(buffer, value, byteOffset, encoding, first) {
 
   if (typeof byteOffset === 'string') {
     encoding = byteOffset
-    byteOffset = 0
+    byteOffset = first ? 0 : buffer.byteLength - 1
   } else if (byteOffset === undefined) {
     byteOffset = first ? 0 : buffer.length - 1
   } else if (byteOffset < 0) {
