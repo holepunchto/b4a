@@ -202,6 +202,35 @@ test('lastIndexOf', (t) => {
   t.is(b.lastIndexOf(b.from([1, 2, 2, 3]), b.from([2])), 2)
 })
 
+test('lastIndexOf with an encoding argument', (t) => {
+  const cases = [
+    ['abc abc', 'abc', 'utf8', 'utf8', 4],
+    ['abc abc', 'abc', 'ascii', 'ascii', 4],
+    ['café café', 'café', 'latin1', 'latin1', 5],
+    ['東京 東京', '東京', 'utf8', 'utf8', 7],
+    ['abc abc', '616263', 'hex', 'utf8', 4],
+    ['abc abc', 'YWJj', 'base64', 'utf8', 4],
+    ['abc abc', 'abc', 'utf16le', 'utf16le', 8]
+  ]
+
+  for (const [text, value, encoding, inputEncoding, expected] of cases) {
+    const buffer = b.from(text, inputEncoding)
+    t.is(b.lastIndexOf(buffer, value, encoding), expected)
+    t.is(b.indexOf(buffer, value, encoding), 0)
+  }
+
+  const bytes = b.from('abc abc')
+  const storage = new Uint8Array(bytes.byteLength + 4)
+  storage.set(bytes, 2)
+  const buffer = storage.subarray(2, storage.byteLength - 2)
+  t.is(b.lastIndexOf(buffer, 'abc', 'utf8'), 4)
+  t.is(b.lastIndexOf(buffer, 'missing', 'utf8'), -1)
+  t.is(b.lastIndexOf(buffer, 'abc', 0, 'utf8'), 0)
+  t.is(b.lastIndexOf(buffer, 'abc', 3, 'utf8'), 0)
+  t.is(b.lastIndexOf(buffer, 'abc', -1, 'utf8'), 4)
+  t.is(b.lastIndexOf(new Uint8Array(0), 'abc', 'utf8'), -1)
+})
+
 test('swap16', (t) => {
   t.alike(
     b.swap16(b.from([0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8])),
